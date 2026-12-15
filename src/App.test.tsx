@@ -31,7 +31,10 @@ test('добавляет задачу в Backlog и сохраняет её в l
     </MemoryRouter>
   );
 
-  fireEvent.click(screen.getByRole('button', { name: '+ Add card' }));
+  const backlogColumn = screen.getByRole('heading', { name: 'Backlog' }).closest('section');
+  if (!backlogColumn) throw new Error('Колонка Backlog не найдена');
+
+  fireEvent.click(within(backlogColumn).getByRole('button', { name: '+ Add card' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Название новой задачи' }), {
     target: { value: 'Проверка сохранения' },
   });
