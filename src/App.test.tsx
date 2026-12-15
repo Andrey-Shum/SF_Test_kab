@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import App from './App';
@@ -57,4 +57,55 @@ test('показывает счётчики активных и завершён
 
   expect(screen.getByText('Active tasks: 1')).toBeInTheDocument();
   expect(screen.getByText('Finished tasks: 2')).toBeInTheDocument();
+});
+
+test('перемещает задачу из Backlog в Ready', () => {
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>
+  );
+
+  const readyColumn = screen.getByRole('heading', { name: 'Ready' }).closest('section');
+  if (!readyColumn) throw new Error('Колонка Ready не найдена');
+
+  fireEvent.click(within(readyColumn).getByRole('button', { name: '+ Add card' }));
+  fireEvent.change(
+    within(readyColumn).getByRole('combobox', { name: 'Задачи для списка Ready' }),
+    { target: { value: 'task-1' } }
+  );
+
+  expect(within(readyColumn).getByRole('link', {
+    name: 'Login page – performance issues',
+  })).toBeInTheDocument();
+
+  const savedColumns = JSON.parse(
+    window.localStorage.getItem('awesome-kanban-board') || '[]'
+  );
+  expect(savedColumns[0].tasks).toHaveLength(0);
+  expect(savedColumns[1].tasks.some((task: { id: string }) => (
+    task.id === 'task-1'
+  ))).toBe(true);
+});
+
+test('открывает страницу задачи и сохраняет изменённое описание', () => {
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>
+  );
+
+  fireEvent.click(screen.getByRole('link', {
+    name: 'Login page – performance issues',
+  }));
+
+  const description = screen.getByRole('textbox', { name: 'Описание задачи' });
+  fireEvent.change(description, { target: { value: 'Новое описание задачи' } });
+
+  expect(description).toHaveValue('Новое описание задачи');
+
+  const savedColumns = JSON.parse(
+    window.localStorage.getItem('awesome-kanban-board') || '[]'
+  );
+  expect(savedColumns[0].tasks[0].description).toBe('Новое описание задачи');
 });
