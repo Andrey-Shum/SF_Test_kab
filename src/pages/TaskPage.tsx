@@ -42,7 +42,6 @@ const TaskPage = ({ columns, onUpdateDescription }: TaskPageProps) => {
             setDescription(event.target.value);
             onUpdateDescription(task.id, event.target.value);
           }}
-          placeholder="This task has no description"
         />
         {!description.trim() && (
           <p className="task-details__placeholder">This task has no description</p>
