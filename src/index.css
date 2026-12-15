@@ -2,34 +2,42 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
+.app-body,
+.app-root {
   min-width: 320px;
   min-height: 100%;
   margin: 0;
 }
 
-body {
+.app-body {
   font-family: 'Roboto', Arial, sans-serif;
   color: #000000;
   background-color: #0079bf;
 }
 
-button,
-input,
-textarea,
-select {
+.add-card-button,
+.column-form__input,
+.column-form__select,
+.task-details__description,
+.user-menu__item {
   font: inherit;
 }
 
-button,
-a,
-select {
+.add-card-button,
+.user-menu__toggle,
+.user-menu__item,
+.task-card__link,
+.task-details__close,
+.column-form__select {
   -webkit-tap-highlight-color: transparent;
 }
 
-button {
+.add-card-button:not(:disabled),
+.user-menu__toggle,
+.user-menu__item,
+.task-card__link,
+.task-details__close,
+.column-form__select {
   cursor: pointer;
 }
 
