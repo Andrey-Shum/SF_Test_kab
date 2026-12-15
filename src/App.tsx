@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import Header from './components/Header';
@@ -6,28 +5,26 @@ import Footer from './components/Footer';
 import BoardPage from './pages/BoardPage';
 import TaskPage from './pages/TaskPage';
 import { initialColumns } from './data/initialData';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { BoardColumn } from './types';
 
 const STORAGE_KEY = 'awesome-kanban-board';
 
 const App = () => {
-  const [columns, setColumns] = useState<BoardColumn[]>(() => {
-    const savedColumns = localStorage.getItem(STORAGE_KEY);
-    if (!savedColumns) return initialColumns;
-
-    try {
-      return JSON.parse(savedColumns) as BoardColumn[];
-    } catch {
-      return initialColumns;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(columns));
-  }, [columns]);
+  const [columns, setColumns] = useLocalStorage<BoardColumn[]>(
+    STORAGE_KEY,
+    initialColumns
+  );
 
   const addTask = (name: string) => {
-    const newTask = { id: Date.now().toString(), name, description: '' };
+    const taskName = name.trim();
+    if (!taskName) return;
+
+    const newTask = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name: taskName,
+      description: '',
+    };
 
     setColumns((currentColumns) =>
       currentColumns.map((column) =>
@@ -41,16 +38,20 @@ const App = () => {
   const moveTask = (fromColumnId: string, toColumnId: string, taskId: string) => {
     setColumns((currentColumns) => {
       const sourceColumn = currentColumns.find((column) => column.id === fromColumnId);
+      const targetColumn = currentColumns.find((column) => column.id === toColumnId);
       const task = sourceColumn?.tasks.find((item) => item.id === taskId);
-      if (!task) return currentColumns;
+
+      if (!sourceColumn || !targetColumn || !task) return currentColumns;
 
       return currentColumns.map((column) => {
         if (column.id === fromColumnId) {
           return { ...column, tasks: column.tasks.filter((item) => item.id !== taskId) };
         }
+
         if (column.id === toColumnId) {
           return { ...column, tasks: [...column.tasks, task] };
         }
+
         return column;
       });
     });
