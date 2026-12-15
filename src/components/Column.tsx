@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { BoardColumn, Task } from '../types';
 import TaskCard from './TaskCard';
 
@@ -24,7 +24,7 @@ const Column = ({ column, availableTasks, onAddTask, onMoveTask }: ColumnProps) 
     setIsAdding(false);
   };
 
-  const handleMove = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleMove = (event: ChangeEvent<HTMLSelectElement>) => {
     const taskId = event.target.value;
     if (taskId) onMoveTask(taskId);
     setSelectedTask('');
